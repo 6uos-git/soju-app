@@ -8,5 +8,5 @@ ditto "$APP" "$STAGE/SOJU.app"
 ln -s /Applications "$STAGE/Applications"
 cp "$BUILD/dmgicon.icns" "$STAGE/.VolumeIcon.icns" 2>/dev/null || true
 python3 "$ROOT/scripts/build_dmg_bg.py" "$STAGE/.background/bg.png"
-hdiutil create -volname "SOJU" -srcfolder "$STAGE" -ov -format UDZO "$BUILD/SOJU.dmg"
+hdiutil create -volname "SOJU" -srcfolder "$STAGE" -ov -format ULMO "$BUILD/SOJU.dmg"
 echo "완성: $BUILD/SOJU.dmg"

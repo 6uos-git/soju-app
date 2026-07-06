@@ -28,5 +28,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 # 4) Wine 번들
 ditto "$WINE_SRC" "$APP/Contents/Resources/wine"
+# 용량 절감: 브라우저(gecko)/.NET(mono)/문서 제거
+W="$APP/Contents/Resources/wine"
+rm -rf "$W/share/wine/gecko" "$W/share/wine/mono" "$W/share/man" "$W/share/doc" "$W/include"
 codesign --force --deep --sign - "$APP"
 echo "완성: $APP"
