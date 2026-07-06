@@ -1,0 +1,8 @@
+# 빌드 산출물 (용량 큼 → Releases로 배포)
+build/
+*.app/
+*.dmg
+*.exe
+*.icns
+*.iconset/
+.DS_Store
