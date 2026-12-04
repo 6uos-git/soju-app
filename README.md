@@ -1,40 +1,60 @@
 # 🍾 SOJU
 
-macOS용 초간단 Windows exe 실행기. **Wine을 내장**해서 별도 설치 없이, 창에 `.exe`를 드래그하면 실행됩니다.
+**English** | [한국어](README.ko.md)
 
-## 특징
-- Wine 내장(자립형) — 사용자는 Wine 설치 불필요
-- 드래그-드롭 실행 창
-- 첫 실행 시 `~/.wine` 자동 초기화
+A dead-simple Windows `.exe` launcher for macOS. **Wine is bundled inside the app**, so there is nothing else to install: drag a `.exe` onto the window and it runs.
 
-## 설치 (배포판)
-[Releases](../../releases)에서 `SOJU.dmg` 다운로드 → 열고 SOJU를 Applications로 드래그.
+## Features
+- Wine bundled, fully self-contained: no Wine, Homebrew or bottles to set up
+- Drag-and-drop window, or drop a `.exe` onto the app icon
+- The Wine prefix (`~/.wine`) is created automatically on first launch
+- Native Swift/Cocoa app, about 100 lines of source
 
-## 직접 빌드
-> 빌드에는 [Wine Stable.app](https://wiki.winehq.org/MacOS)과 Xcode CLT, Python(Pillow/numpy)이 필요합니다.
+## Install
+1. Download `SOJU.dmg` (~87 MB) from [Releases](../../releases/latest).
+2. Open it and drag **SOJU** into **Applications**.
+3. First launch: the app is not notarized by Apple yet, so macOS will block it.
+   Open **System Settings → Privacy & Security** and click **Open Anyway**.
+   Or run this once in Terminal:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/SOJU.app
+   ```
+
+### Requirements
+- macOS 11 (Big Sur) or later
+- Apple Silicon Macs need **Rosetta 2** (the bundled Wine is x86_64). macOS asks to install it the first time.
+
+## Usage
+Open SOJU and drag a Windows `.exe` into the window. The first run takes a little longer while the Wine prefix is created.
+
+## Limitations
+- This is plain Wine, so programs that need hardware drivers or .NET may not work.
+- Not meant for modern 3D games (no D3DMetal/DXVK layer).
+
+## Build from source
+> Requires [Wine Stable.app](https://wiki.winehq.org/MacOS), Xcode Command Line Tools, and Python (Pillow, numpy).
 ```bash
 pip3 install pillow numpy
-bash scripts/build_app.sh     # build/SOJU.app 생성 (Wine 번들)
-bash scripts/build_dmg.sh     # build/SOJU.dmg 생성
+bash scripts/build_app.sh     # creates build/SOJU.app (with Wine bundled)
+bash scripts/build_dmg.sh     # creates build/SOJU.dmg
 ```
 
-## 테스트 exe
-`src/smiletest.c` — 실행하면 "SUCCESS!" 창이 뜨는 Win32 테스트 프로그램.
+## Test exe
+`src/smiletest.c` is a small Win32 program that opens a "SUCCESS!" window.
 ```bash
 x86_64-w64-mingw32-gcc -O2 -o SmileTest.exe src/smiletest.c -mwindows -lgdi32 -luser32
 ```
 
-## 구조
+## Project layout
 ```
-src/main.swift       SOJU 앱(드롭 창) 소스
-src/smiletest.c      테스트 exe 소스
-scripts/build_*.sh   앱/DMG 빌드
-scripts/build_icon.py 아이콘 생성(assets/soju.png 사용)
-assets/soju.png      아이콘 원본
+src/main.swift         SOJU app (drop window)
+src/smiletest.c        Test exe source
+scripts/build_*.sh     App / DMG build
+scripts/build_icon.py  Icon generation (uses assets/soju.png)
+assets/soju.png        Icon source
 ```
-
-## 주의
-- 하드웨어 드라이버/.NET이 필요한 프로그램은 Wine 특성상 완전 동작하지 않을 수 있습니다.
 
 ## License
-MIT
+SOJU's own code is released under the MIT License.
+
+The app bundles [Wine](https://www.winehq.org/), which is licensed under the GNU LGPL 2.1 or later. Wine's source code is available at <https://gitlab.winehq.org/wine/wine>.
