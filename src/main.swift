@@ -1,5 +1,10 @@
 import Cocoa
 
+// UI 문구: 시스템 언어가 한국어면 한국어, 그 외에는 영어
+let isKorean = (Locale.preferredLanguages.first ?? "").hasPrefix("ko")
+func L(_ en: String, _ ko: String) -> String { isKorean ? ko : en }
+let dropHint = L("Drag a .exe file\nhere", "여기로 .exe 파일을\n드래그하세요")
+
 // 드래그 드롭을 받는 뷰
 class DropView: NSView {
     let label = NSTextField(labelWithString: "")
@@ -8,7 +13,7 @@ class DropView: NSView {
         registerForDraggedTypes([.fileURL])
         wantsLayer = true
         layer?.backgroundColor = NSColor(calibratedWhite: 0.12, alpha: 1).cgColor
-        label.stringValue = "여기로 .exe 파일을\n드래그하세요"
+        label.stringValue = dropHint
         label.alignment = .center
         label.font = NSFont.systemFont(ofSize: 20, weight: .semibold)
         label.textColor = .white
@@ -41,7 +46,7 @@ class DropView: NSView {
         let wine = Bundle.main.bundleURL
             .appendingPathComponent("Contents/Resources/wine/bin/wine")
         let dir = url.deletingLastPathComponent()
-        label.stringValue = "실행 중...\n\(url.lastPathComponent)"
+        label.stringValue = L("Running...", "실행 중...") + "\n\(url.lastPathComponent)"
         let p = Process()
         p.executableURL = wine
         p.arguments = [url.path]
@@ -52,10 +57,10 @@ class DropView: NSView {
         do {
             try p.run()
         } catch {
-            let a = NSAlert(); a.messageText = "실행 실패"; a.informativeText = "\(error)"; a.runModal()
+            let a = NSAlert(); a.messageText = L("Failed to run", "실행 실패"); a.informativeText = "\(error)"; a.runModal()
         }
         DispatchQueue.main.asyncAfter(deadline: .now()+3) {
-            self.label.stringValue = "여기로 .exe 파일을\n드래그하세요"
+            self.label.stringValue = dropHint
         }
     }
 }
